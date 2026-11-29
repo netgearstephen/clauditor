@@ -1,4 +1,5 @@
 import { claudeProjectsDir } from '../claude-dir.js'
+import { rotationSkipped } from '../config.js'
 import { resolve } from 'node:path'
 import { homedir } from 'node:os'
 import { readdir, stat } from 'node:fs/promises'
@@ -70,15 +71,20 @@ async function buildSessionStartContext(
     // used, and the only point at which a machine-written one earns a place in
     // the user's own handoffs directory. Promote before offering, so what is
     // offered is the promoted copy and there is never more than one.
-    try { promoteIfUsed(sessionId ?? null, cwd ?? null) } catch {}
+    // A session exempt from rotation neither promotes a banked handoff nor
+    // uses up the one offer of it.
+    const exempt = rotationSkipped()
+    if (!exempt) {
+      try { promoteIfUsed(sessionId ?? null, cwd ?? null) } catch {}
+    }
 
-    const summary = offerSummary(sessionId ?? null, cwd ?? null)
+    const summary = exempt ? null : offerSummary(sessionId ?? null, cwd ?? null)
 
     // The handoff is advertised to the user, not injected into the model. It
     // used to arrive as additionalContext with an instruction to render an
     // offer and wait, which paid the whole entry cost and a model turn before
     // the user had said whether they wanted it. A systemMessage costs neither.
-    if (summary.kind !== 'none' && summary.path) {
+    if (summary && summary.kind !== 'none' && summary.path) {
       const {
         readJournalState,
         readSessionBank,

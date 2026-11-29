@@ -238,6 +238,10 @@ The idle timer's 55-minute delay and 65k arming floor are constants, not config:
 
 Set `CLAUDITOR_DISABLED=1` in a session's environment and every clauditor hook becomes a no-op for that session: each one exits 0 straight away, reads no input, writes nothing and returns no decision. Only the exact value `1` counts, so `true`, `0` or an empty value leave clauditor running as normal. This is for tools that launch unattended sessions, such as `claude -p`, and want the rest of the user's hooks to run without clauditor. Claude Code merges hooks from every settings source, so `--settings` cannot remove them, but every hook a session runs inherits its environment.
 
+### Skipping rotation for a session
+
+Set `CLAUDITOR_NO_ROTATION=1` in a session's environment and clauditor never rotates that session: no handoff is banked (at Stop, by the idle timer or from a compaction summary) or offered at session start, no mid-turn rotation nudge is sent, and the wind-down guard refuses no tool calls. Everything else keeps running, including the mechanical journal, loop detection and warnings. As with `CLAUDITOR_DISABLED`, only the exact value `1` counts. Use it for sessions whose work cannot be handed over, such as a live browser job.
+
 ## Cost tracking
 
 The fork corrects several pricing holes that made upstream's figures unreliable:

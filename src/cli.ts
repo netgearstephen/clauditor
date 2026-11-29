@@ -1566,6 +1566,8 @@ const hookCmd = program
   // CLAUDITOR_DISABLED=1, and only 1, makes every hook a no-op. It exits here,
   // before any handler module is imported, so nothing is read or written and
   // Claude Code gets no decision.
+  // CLAUDITOR_NO_ROTATION=1 is narrower: the hooks run, and only rotation
+  // (banking, nudging, blocking after a bank) is skipped. See rotationSkipped.
   .hook('preAction', () => {
     if (process.env.CLAUDITOR_DISABLED === '1') process.exit(0)
   })

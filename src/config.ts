@@ -309,6 +309,16 @@ export const SEED_CONFIG: { rotation: Partial<Omit<Rotation, 'trigger'>> & { tri
   },
 }
 
+/**
+ * CLAUDITOR_NO_ROTATION=1, and only 1, exempts one session from rotation: no
+ * handoff is banked or offered, no rotation nudge is sent and the wind-down
+ * guard blocks nothing. Every other hook behaviour carries on. For sessions
+ * whose work cannot survive being handed over, such as a live browser job.
+ */
+export function rotationSkipped(env: NodeJS.ProcessEnv = process.env): boolean {
+  return env.CLAUDITOR_NO_ROTATION === '1'
+}
+
 /** Seed the config file unless one exists; never overwrites. Returns whether it wrote. */
 export function writeConfigIfMissing(file: string = CONFIG_FILE): boolean {
   if (existsSync(file)) return false

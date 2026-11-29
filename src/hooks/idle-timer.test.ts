@@ -206,6 +206,22 @@ describe('the idle timer', () => {
     expect(received[1]).toContain('cheapest moment')
   })
 
+  it('sends nothing for a session exempt from rotation', async () => {
+    vi.stubEnv('CLAUDITOR_NO_ROTATION', '1')
+    try {
+      const { timer, w, server, received } = await arm()
+      expect(await timer.runIdleTimerOnce('idle-1')).toBe('nothing')
+      await new Promise((r) => setTimeout(r, 50))
+      server.close()
+      expect(received).toEqual([])
+      expect(w.readTimerFile('idle-1')).toBeNull()
+      const { readSessionBank } = await import('../features/journal.js')
+      expect(readSessionBank('idle-1')).toBeNull()
+    } finally {
+      vi.unstubAllEnvs()
+    }
+  })
+
   it('states a deadline on the wake, measured from the last real turn', async () => {
     // Without it, a wake queued behind a prompt is read whenever the human
     // comes back and spends full price on a cache that expired hours ago.

@@ -22,6 +22,8 @@ process.env.HOME = sandbox
 process.env.USERPROFILE = sandbox
 // A developer shell launched with CLAUDE_CONFIG_DIR must not redirect the tests' ~/.claude fixtures.
 delete process.env.CLAUDE_CONFIG_DIR
+// Nor may a shell exempt from rotation switch off what the rotation tests assert.
+delete process.env.CLAUDITOR_NO_ROTATION
 
 export function teardown() {
   rmSync(sandbox, { recursive: true, force: true })

@@ -42,6 +42,7 @@ export async function handlePostCompactHook(): Promise<void> {
     const cwd = hookInput.cwd || null
     const { readJournalState, capturePendingHandoff, writeJournal, readTurns } =
       await import('../features/journal.js')
+    const { rotationSkipped } = await import('../config.js')
 
     const turns = hookInput.transcript_path
       ? readTurns(hookInput.transcript_path).turns.length
@@ -58,7 +59,7 @@ export async function handlePostCompactHook(): Promise<void> {
     const state = readJournalState(cwd)
     const banked =
       state.bankedAt > 0 && state.bankedSession === (hookInput.session_id || '')
-    if (!banked && capturePendingHandoff(cwd, turns, summary, {
+    if (!banked && !rotationSkipped() && capturePendingHandoff(cwd, turns, summary, {
       sessionId: hookInput.session_id || null,
       source: 'compaction',
     })) {
