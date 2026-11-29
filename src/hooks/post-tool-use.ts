@@ -13,7 +13,7 @@ import { hasResumeBoundary } from '../features/resume-detector.js'
 import { detectResumeAnomaly } from '../features/resume-detector.js'
 import { estimateQuotaBurnRate } from '../features/quota-burn.js'
 import { logActivity } from '../features/activity-log.js'
-import { readConfig } from '../config.js'
+import { readConfig, rotationSkipped } from '../config.js'
 import { readStdin, outputDecision, writeJsonFileAtomic, readJsonFile, isHookEntry } from './shared.js'
 import { effectiveTurnCost, rawTurnTokens, getPricingForModel } from '../features/cost-tracker.js'
 import { resolveTrigger } from '../features/trigger.js'
@@ -417,7 +417,7 @@ async function checkSessionHealth(sessionId: string): Promise<HookDecision | nul
 
     // Banking waits for Stop, so a long turn has to be asked to reach one.
     const config = readConfig()
-    if (config.rotation.enabled) {
+    if (config.rotation.enabled && !rotationSkipped()) {
       const { gate } = resolveTrigger(model)
       // A synthetic turn (an error or a limit notice) carries no usage.
       const lastReal = [...turns].reverse().find((t) => t.usage.cache_read_input_tokens + t.usage.input_tokens > 0)

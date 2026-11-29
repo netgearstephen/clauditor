@@ -1,4 +1,4 @@
-import { readConfig } from '../config.js'
+import { readConfig, rotationSkipped } from '../config.js'
 import { notifyDesktop } from '../notify.js'
 import { logActivity } from '../features/activity-log.js'
 import {
@@ -129,6 +129,18 @@ export async function runIdleTimerOnce(
   const facts = gatherIdleFacts(file, now)
   const verdict = shouldIdleBank(facts)
   const session = sessionId.slice(0, 8)
+
+  // Gated on the act, not the facts, so an exempt session still gets the free
+  // journal refresh a parked turn earns below.
+  if (verdict.act === 'bank' && rotationSkipped()) {
+    await logActivity({
+      type: 'context_warning',
+      session,
+      message: 'idle timer stood down: session is exempt from rotation',
+    })
+    deleteTimerFile(sessionId)
+    return 'nothing'
+  }
 
   if (verdict.act === 'bank') {
     // Where the session is now, not where it was when the timer was armed up

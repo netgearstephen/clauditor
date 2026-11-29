@@ -9,7 +9,7 @@ import type {
 } from '../types.js'
 import { createHash } from 'node:crypto'
 import { logActivity } from '../features/activity-log.js'
-import { readConfig } from '../config.js'
+import { readConfig, rotationSkipped } from '../config.js'
 import { resolveTrigger } from '../features/trigger.js'
 import { isRotationCostEffective } from '../features/rotation-economics.js'
 import {
@@ -56,7 +56,7 @@ export async function handleStopHook(): Promise<void> {
   // Capture before the stop_hook_active guard, never after it. The reply we
   // asked for arrives on a re-entrant Stop, so capturing below the guard makes
   // the request every time and stores the answer never. A write, not a block.
-  captureBankedHandoff(hookInput)
+  if (!rotationSkipped()) captureBankedHandoff(hookInput)
 
   // Armed here, not at the end: several paths below return early, including
   // the very next guard, on a re-entrant Stop. Arming placed after them would
@@ -258,6 +258,9 @@ function maintainSummary(input: StopHookInput): HookDecision | null {
   try {
     writeJournal(input.session_id, cwd, turns.length)
   } catch {}
+
+  // After the journal write, which an exempt session keeps.
+  if (rotationSkipped()) return null
 
   const state = readJournalState(cwd)
   const peakContext = peakContextTokens(turns)

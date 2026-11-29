@@ -5,7 +5,7 @@ import type { PreToolUseHookInput, HookDecision } from '../types.js'
 import { readStdin, outputDecision, isHookEntry } from './shared.js'
 import { findKnownError } from '../features/error-index.js'
 import { isBlockedAfterBank, inHerdr, SUCCESSION_STEPS } from '../features/journal.js'
-import { readConfig } from '../config.js'
+import { readConfig, rotationSkipped } from '../config.js'
 
 // Rate limit: only inject once per unique base command per session.
 function rateLimitFile(): string {
@@ -81,7 +81,7 @@ export function clearOutcomePending(): void {
  */
 function blockedAfterBank(input: PreToolUseHookInput): HookDecision | null {
   if (input.agent_id) return null
-  if (!readConfig().rotation.blockAfterBank) return null
+  if (rotationSkipped() || !readConfig().rotation.blockAfterBank) return null
   if (!isBlockedAfterBank(input.session_id, input.tool_name, input.tool_input)) return null
   return {
     decision: 'block',
