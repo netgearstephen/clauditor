@@ -991,10 +991,12 @@ export type JudgementSource = 'banked' | 'compaction'
 export const PASTE_PROMPT =
   'Continue a paused task. Read `<path>` in full before doing anything else. ' +
   'Do not redo any work the file marks as complete. Do not modify anything listed under ' +
-  '"Do not touch". Run the verification command first, and if its output does not match ' +
-  'what the handoff records, stop and tell me the handoff is stale rather than guessing. ' +
-  'Otherwise, state the very next step in one line and carry it out without waiting for ' +
-  'confirmation.'
+  '"Do not touch". Run the verification command first. If its output differs only because of ' +
+  'work listed under "In-flight agents" (new files or reports from them), that is progress, not ' +
+  'staleness: note it and carry on, filling in the gaps. Stop and tell me the handoff is stale only ' +
+  'if work marked complete is undone, the branch, commit or worktree differs, or the mismatch has ' +
+  'no explanation in the handoff. Otherwise, state the very next step in one line and carry it out ' +
+  'without waiting for confirmation.'
 
 /** Where a handoff with this title or mission line belongs on disk. */
 export function handoffTarget(slug: string, now: Date = new Date()): string {
