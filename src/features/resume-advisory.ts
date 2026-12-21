@@ -49,7 +49,7 @@ export interface ResumeAdvisoryInput {
 
 /** The prompt the user pastes into the new session. */
 function pastePrompt(path: string): string {
-  return PASTE_PROMPT.replace('<path>', path)
+  return PASTE_PROMPT.replace('`<path>`', path)
 }
 
 function formatTokens(n: number): string {
