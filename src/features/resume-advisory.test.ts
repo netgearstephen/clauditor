@@ -81,7 +81,9 @@ describe('buildResumeAdvisory', () => {
     it('hands over the paste-able prompt, quoting the promoted path', () => {
       expect(msg).toContain('Continue a paused task. Read ' + PATH + ' in full')
       expect(msg).toContain('Do not touch')
-      expect(msg).toContain('stop and tell me the handoff is stale')
+      expect(msg).toContain('tell me the handoff is stale only')
+      expect(msg).toContain('"In-flight agents"')
+      expect(msg).toContain('that is progress, not staleness')
     })
 
     // Claude Code truncates systemMessage at 4,000 characters and 20 lines.

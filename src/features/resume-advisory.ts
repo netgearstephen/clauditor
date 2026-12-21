@@ -1,6 +1,6 @@
 import type { TokenUsage } from '../types.js'
 import { estimateCost, getPricingForModel } from './cost-tracker.js'
-import { CACHE_TTL_MS } from './journal.js'
+import { CACHE_TTL_MS, PASTE_PROMPT } from './journal.js'
 
 /**
  * The advisory a new session shows when a cold conversation left a handoff
@@ -49,14 +49,7 @@ export interface ResumeAdvisoryInput {
 
 /** The prompt the user pastes into the new session. */
 function pastePrompt(path: string): string {
-  return (
-    `Continue a paused task. Read ${path} in full before doing anything else. ` +
-    `Do not redo any work the file marks as complete. Do not modify anything ` +
-    `listed under "Do not touch". Run the verification command first, and if its ` +
-    `output does not match what the handoff records, stop and tell me the handoff ` +
-    `is stale rather than guessing. Otherwise, state the very next step in one ` +
-    `line and carry it out without waiting for confirmation.`
-  )
+  return PASTE_PROMPT.replace('`<path>`', path)
 }
 
 function formatTokens(n: number): string {
